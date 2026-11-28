@@ -1,24 +1,19 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { LogOut, User as UserIcon } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 
-interface ProfileViewProps {
-  onLogout: () => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
-
-export function ProfileView({ onLogout, onNotify }: ProfileViewProps) {
+export function ProfileView({ onLogout, onNotify }) {
   const { user, refreshUser, logout } = useAuth();
   const [name, setName] = useState(user?.name || "");
   const [phone, setPhone] = useState(user?.phone || "");
   const [collegeName, setCollegeName] = useState(user?.collegeName || "");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarFile, setAvatarFile] = useState(null);
   const [saving, setSaving] = useState(false);
 
   if (!user) return null;
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {

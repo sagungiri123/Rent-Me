@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:all": "concurrently -n \"server,client\" -c \"blue,green\" \"node ../server/server.js\" \"vite\"",
-    "build": "tsc -b && vite build",
-    "lint": "tsc --noEmit",
+    "build": "vite build",
+    "lint": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {

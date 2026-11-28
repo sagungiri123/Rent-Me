@@ -1,9 +1,20 @@
+const path = require("path");
+const fs = require("fs");
+const dotenv = require("dotenv");
+
+// Load environment variables reliably from root or server directory before any app modules
+[
+  path.join(__dirname, "..", ".env"),
+  path.join(__dirname, ".env"),
+].forEach((envPath) => {
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath, override: true });
+  }
+});
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const dotenv = require("dotenv");
-const path = require("path");
-const fs = require("fs");
 const multer = require("multer");
 const connectDB = require("./config/db");
 const { getJwtSecret, isOriginAllowed } = require("./config/security");
@@ -13,16 +24,6 @@ const {
   sanitizeRequest,
   apiLimiter,
 } = require("./middleware/security");
-
-// Load environment variables reliably from root or server directory
-[
-  path.join(__dirname, "..", ".env"),
-  path.join(__dirname, ".env"),
-].forEach((envPath) => {
-  if (fs.existsSync(envPath)) {
-    dotenv.config({ path: envPath, override: true });
-  }
-});
 
 async function startServer() {
   // Initialize JWT signing secret (uses configured JWT_SECRET or ephemeral CSPRNG fallback)

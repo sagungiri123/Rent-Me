@@ -1,14 +1,7 @@
 import { useState } from "react";
 import { Home } from "lucide-react";
 
-interface RoomImageProps {
-  src?: string;
-  alt: string;
-  className?: string;
-  aspectClass?: string;
-}
-
-function isSafeImageSrc(src?: string): boolean {
+function isSafeImageSrc(src) {
   if (!src) return false;
   const trimmed = src.trim();
   if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("..")) return true;
@@ -21,7 +14,7 @@ function isSafeImageSrc(src?: string): boolean {
   }
 }
 
-export function RoomImage({ src, alt, className = "", aspectClass = "aspect-[4/3]" }: RoomImageProps) {
+export function RoomImage({ src, alt, className = "", aspectClass = "aspect-[4/3]" }) {
   const [failed, setFailed] = useState(false);
 
   if (!isSafeImageSrc(src) || failed) {

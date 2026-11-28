@@ -6,39 +6,27 @@ import {
   formatNPR,
   formatShortDate,
   ROOM_TYPE_LABELS,
-  type AdminAnalytics,
-  type Listing,
-  type User,
-  type UserRole,
-  type VerificationRecord,
 } from "../types";
 import { RoomImage } from "./RoomImage";
 
-interface AdminDashboardViewProps {
-  onOpenListing: (id: string) => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
-
-type AdminTab = "listings" | "verifications" | "users";
-
-export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardViewProps) {
-  const [tab, setTab] = useState<AdminTab>("listings");
-  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+export function AdminDashboardView({ onOpenListing, onNotify }) {
+  const [tab, setTab] = useState("listings");
+  const [analytics, setAnalytics] = useState(null);
 
   // Listings tab
   const [listingStatusFilter, setListingStatusFilter] = useState("pending");
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [rejectingListingId, setRejectingListingId] = useState<string | null>(null);
+  const [listings, setListings] = useState([]);
+  const [rejectingListingId, setRejectingListingId] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
   // Verifications tab
   const [verificationStatusFilter, setVerificationStatusFilter] = useState("pending");
-  const [verifications, setVerifications] = useState<VerificationRecord[]>([]);
-  const [reviewNoteById, setReviewNoteById] = useState<Record<string, string>>({});
+  const [verifications, setVerifications] = useState([]);
+  const [reviewNoteById, setReviewNoteById] = useState({});
 
   // Users tab
-  const [userRoleFilter, setUserRoleFilter] = useState<UserRole | "">("");
-  const [users, setUsers] = useState<User[]>([]);
+  const [userRoleFilter, setUserRoleFilter] = useState("");
+  const [users, setUsers] = useState([]);
 
   const [loadingTab, setLoadingTab] = useState(true);
 
@@ -97,7 +85,7 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
     else void loadUsers();
   }, [tab, loadListings, loadVerifications, loadUsers]);
 
-  const handleReviewListing = async (id: string, status: "approved" | "rejected") => {
+  const handleReviewListing = async (id, status) => {
     try {
       await api.reviewAdminListing(
         id,
@@ -113,7 +101,7 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
     }
   };
 
-  const handleDeleteListing = async (id: string) => {
+  const handleDeleteListing = async (id) => {
     try {
       await api.deleteListing(id);
       onNotify("Listing removed.", "success");
@@ -123,7 +111,7 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
     }
   };
 
-  const handleReviewVerification = async (id: string, status: "approved" | "rejected") => {
+  const handleReviewVerification = async (id, status) => {
     try {
       await api.reviewAdminVerification(id, status, reviewNoteById[id] || "");
       onNotify(`Owner verification ${status}.`, "success");
@@ -133,11 +121,11 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
     }
   };
 
-  const handleToggleSuspend = async (id: string) => {
+  const handleToggleSuspend = async (id) => {
     try {
       const res = await api.toggleSuspendUser(id);
       if (res.data?.user) {
-        setUsers((prev) => prev.map((u) => (u._id === id ? res.data!.user : u)));
+        setUsers((prev) => prev.map((u) => (u._id === id ? res.data.user : u)));
       }
       onNotify(res.message || "User account updated.", "success");
     } catch (err) {
@@ -184,16 +172,14 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
 
         {/* Main Pill Tab Switcher */}
         <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F7F5F2] border border-[#EAE6E0] rounded-full w-fit">
-          {(
-            [
-              { id: "listings", label: `Listings (${analytics?.pendingListings ?? 0} pending)` },
-              {
-                id: "verifications",
-                label: `Owner Verifications (${analytics?.pendingVerifications ?? 0} pending)`,
-              },
-              { id: "users", label: "Users Directory" },
-            ] as Array<{ id: AdminTab; label: string }>
-          ).map((item) => (
+          {[
+            { id: "listings", label: `Listings (${analytics?.pendingListings ?? 0} pending)` },
+            {
+              id: "verifications",
+              label: `Owner Verifications (${analytics?.pendingVerifications ?? 0} pending)`,
+            },
+            { id: "users", label: "Users Directory" },
+          ].map((item) => (
             <button
               key={item.id}
               type="button"
@@ -460,7 +446,7 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
         {tab === "users" && (
           <section className="space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              {(["", "student", "owner", "admin"] as Array<UserRole | "">).map((r) => (
+              {["", "student", "owner", "admin"].map((r) => (
                 <button
                   key={r || "all"}
                   type="button"
@@ -557,8 +543,8 @@ export function AdminDashboardView({ onOpenListing, onNotify }: AdminDashboardVi
   );
 }
 
-function PrivateDocumentPreview({ url, alt }: { url: string; alt: string }) {
-  const [resolvedSrc, setResolvedSrc] = useState<string>(
+function PrivateDocumentPreview({ url, alt }) {
+  const [resolvedSrc, setResolvedSrc] = useState(
     url.startsWith("/api/admin/") ? "" : url
   );
 

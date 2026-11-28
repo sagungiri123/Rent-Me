@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
@@ -8,32 +8,12 @@ import {
   DISTRICTS,
   ROOM_TYPE_LABELS,
   VALLEY_ASSETS,
-  type AmenityKey,
-  type District,
-  type Listing,
-  type ListingFilters,
-  type Pagination,
-  type RoomType,
 } from "../types";
 import { ListingCard } from "./ListingCard";
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { RoomImage } from "./RoomImage";
 
-interface ExploreViewProps {
-  filters: ListingFilters;
-  onChangeFilters: (updater: (prev: ListingFilters) => ListingFilters) => void;
-  onResetFilters: () => void;
-  onOpenListing: (id: string) => void;
-  onNavigate: (path: string) => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
-
-const DISTRICT_SHOWCASE: Array<{
-  name: District;
-  colleges: string;
-  vibe: string;
-  image: string;
-}> = [
+const DISTRICT_SHOWCASE = [
   {
     name: "Lalitpur",
     colleges: "Pulchowk Campus, Patan Multiple, Islington",
@@ -61,12 +41,12 @@ export function ExploreView({
   onOpenListing,
   onNavigate,
   onNotify,
-}: ExploreViewProps) {
+}) {
   const { user, savedIds, toggleSave } = useAuth();
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 9, total: 0, pages: 1 });
+  const [listings, setListings] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, limit: 9, total: 0, pages: 1 });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
   const [showAmenities, setShowAmenities] = useState(false);
 
   // Local hero search input state synced with filters
@@ -103,7 +83,7 @@ export function ExploreView({
         setListings(res.listings);
         setPagination(res.pagination);
       })
-      .catch((err: Error) => {
+      .catch((err) => {
         if (!active) return;
         setError(err.message || "Could not load rooms right now.");
       })
@@ -116,7 +96,7 @@ export function ExploreView({
     };
   }, [filters]);
 
-  const handleHeroSearch = (e: React.FormEvent) => {
+  const handleHeroSearch = (e) => {
     e.preventDefault();
     onChangeFilters((prev) => ({
       ...prev,
@@ -128,7 +108,7 @@ export function ExploreView({
     document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const toggleAmenity = (amenity: AmenityKey) => {
+  const toggleAmenity = (amenity) => {
     onChangeFilters((prev) => {
       const exists = prev.amenities.includes(amenity);
       return {
@@ -141,7 +121,7 @@ export function ExploreView({
     });
   };
 
-  const handleCardSave = async (listingId: string) => {
+  const handleCardSave = async (listingId) => {
     if (!user) {
       onNotify("Sign in as a student to save rooms.", "error");
       onNavigate("/login");
@@ -353,7 +333,7 @@ export function ExploreView({
                 onChange={(e) =>
                   onChangeFilters((prev) => ({
                     ...prev,
-                    sort: e.target.value as ListingFilters["sort"],
+                    sort: e.target.value,
                     page: 1,
                   }))
                 }
@@ -412,7 +392,7 @@ export function ExploreView({
                 >
                   All Types
                 </button>
-                {(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((rt) => (
+                {Object.keys(ROOM_TYPE_LABELS).map((rt) => (
                   <button
                     key={rt}
                     type="button"

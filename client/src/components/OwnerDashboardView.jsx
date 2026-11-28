@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -19,36 +19,10 @@ import {
   DOCUMENT_TYPE_LABELS,
   formatNPR,
   ROOM_TYPE_LABELS,
-  type AmenityKey,
-  type District,
-  type DocumentType,
-  type Listing,
-  type RoomType,
 } from "../types";
 import { RoomImage } from "./RoomImage";
 
-interface OwnerDashboardViewProps {
-  onOpenListing: (id: string) => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
-
-interface ListingFormState {
-  title: string;
-  description: string;
-  roomType: RoomType;
-  rent: string;
-  deposit: string;
-  district: District;
-  area: string;
-  address: string;
-  nearbyCollege: string;
-  distanceToCollege: string;
-  amenities: AmenityKey[];
-  rules: string;
-  availableFrom: string;
-}
-
-const EMPTY_FORM: ListingFormState = {
+const EMPTY_FORM = {
   title: "",
   description: "",
   roomType: "single",
@@ -64,25 +38,25 @@ const EMPTY_FORM: ListingFormState = {
   availableFrom: new Date().toISOString().slice(0, 10),
 };
 
-export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardViewProps) {
+export function OwnerDashboardView({ onOpenListing, onNotify }) {
   const { user, refreshUser } = useAuth();
-  const [listings, setListings] = useState<Listing[]>([]);
+  const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Verification form state
-  const [docType, setDocType] = useState<DocumentType>("citizenship");
-  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docType, setDocType] = useState("citizenship");
+  const [docFile, setDocFile] = useState(null);
   const [submittingVerification, setSubmittingVerification] = useState(false);
 
   // Listing create/edit drawer state
   const [showForm, setShowForm] = useState(false);
-  const [editingListing, setEditingListing] = useState<Listing | null>(null);
-  const [form, setForm] = useState<ListingFormState>(EMPTY_FORM);
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [editingListing, setEditingListing] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [photoFiles, setPhotoFiles] = useState([]);
   const [savingListing, setSavingListing] = useState(false);
 
   // Inline delete confirmation
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
   const loadMyListings = useCallback(async () => {
     setLoading(true);
@@ -100,7 +74,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     void loadMyListings();
   }, [loadMyListings]);
 
-  const handleSubmitVerification = async (e: React.FormEvent) => {
+  const handleSubmitVerification = async (e) => {
     e.preventDefault();
     if (!docFile) {
       onNotify("Please attach a citizenship, ownership proof, or ID image.", "error");
@@ -126,7 +100,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     setShowForm(true);
   };
 
-  const openEditForm = (listing: Listing) => {
+  const openEditForm = (listing) => {
     setEditingListing(listing);
     setForm({
       title: listing.title,
@@ -152,7 +126,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     setShowForm(true);
   };
 
-  const toggleFormAmenity = (amenity: AmenityKey) => {
+  const toggleFormAmenity = (amenity) => {
     setForm((prev) => ({
       ...prev,
       amenities: prev.amenities.includes(amenity)
@@ -161,7 +135,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     }));
   };
 
-  const handleSaveListing = async (e: React.FormEvent) => {
+  const handleSaveListing = async (e) => {
     e.preventDefault();
     setSavingListing(true);
     try {
@@ -207,11 +181,11 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     }
   };
 
-  const handleToggleAvailability = async (id: string) => {
+  const handleToggleAvailability = async (id) => {
     try {
       const res = await api.toggleAvailability(id);
       if (res.data?.listing) {
-        setListings((prev) => prev.map((l) => (l._id === id ? res.data!.listing : l)));
+        setListings((prev) => prev.map((l) => (l._id === id ? res.data.listing : l)));
       }
       onNotify(res.message || "Availability updated.", "success");
     } catch (err) {
@@ -219,7 +193,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id) => {
     try {
       await api.deleteListing(id);
       setListings((prev) => prev.filter((l) => l._id !== id));
@@ -305,10 +279,10 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
                 <select
                   id="doc-type"
                   value={docType}
-                  onChange={(e) => setDocType(e.target.value as DocumentType)}
+                  onChange={(e) => setDocType(e.target.value)}
                   className="w-full h-11 px-3.5 text-sm bg-[#FFFFFF] border border-[#EAE6E0] rounded-xl text-[#1A1A1A]"
                 >
-                  {(Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((key) => (
+                  {Object.keys(DOCUMENT_TYPE_LABELS).map((key) => (
                     <option key={key} value={key}>
                       {DOCUMENT_TYPE_LABELS[key]}
                     </option>
@@ -388,10 +362,10 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
                   </label>
                   <select
                     value={form.roomType}
-                    onChange={(e) => setForm((p) => ({ ...p, roomType: e.target.value as RoomType }))}
+                    onChange={(e) => setForm((p) => ({ ...p, roomType: e.target.value }))}
                     className="w-full h-11 px-3.5 text-sm bg-[#F7F5F2] border border-[#EAE6E0] rounded-xl text-[#1A1A1A]"
                   >
-                    {(Object.keys(ROOM_TYPE_LABELS) as RoomType[]).map((rt) => (
+                    {Object.keys(ROOM_TYPE_LABELS).map((rt) => (
                       <option key={rt} value={rt}>
                         {ROOM_TYPE_LABELS[rt]}
                       </option>
@@ -444,7 +418,7 @@ export function OwnerDashboardView({ onOpenListing, onNotify }: OwnerDashboardVi
                   <label className="block text-xs font-medium text-[#666666] mb-2">District</label>
                   <select
                     value={form.district}
-                    onChange={(e) => setForm((p) => ({ ...p, district: e.target.value as District }))}
+                    onChange={(e) => setForm((p) => ({ ...p, district: e.target.value }))}
                     className="w-full h-11 px-3.5 text-sm bg-[#F7F5F2] border border-[#EAE6E0] rounded-xl text-[#1A1A1A]"
                   >
                     {DISTRICTS.map((d) => (

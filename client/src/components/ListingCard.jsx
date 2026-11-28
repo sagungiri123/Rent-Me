@@ -1,15 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Bookmark, MapPin } from "lucide-react";
-import { AMENITY_LABELS, formatNPR, ROOM_TYPE_LABELS, type Listing } from "../types";
+import { AMENITY_LABELS, formatNPR, ROOM_TYPE_LABELS } from "../types";
 import { RoomImage } from "./RoomImage";
-
-interface ListingCardProps {
-  listing: Listing;
-  isSaved?: boolean;
-  canSave?: boolean;
-  onSelect: (id: string) => void;
-  onToggleSave?: (id: string) => Promise<void>;
-}
 
 export function ListingCard({
   listing,
@@ -17,10 +9,10 @@ export function ListingCard({
   canSave = false,
   onSelect,
   onToggleSave,
-}: ListingCardProps) {
+}) {
   const [saving, setSaving] = useState(false);
 
-  const handleSaveClick = async (e: React.MouseEvent) => {
+  const handleSaveClick = async (e) => {
     e.stopPropagation();
     if (!onToggleSave || saving) return;
     setSaving(true);
@@ -100,14 +92,21 @@ export function ListingCard({
           <p className="text-xs text-[#78746E] truncate">{topAmenities}</p>
         )}
 
-        <div className="mt-auto pt-4 border-t border-[#F1EDE7] flex items-baseline justify-between gap-3">
-          <div>
-            <span className="font-mono text-base font-medium text-[#1A1A1A] tabular-nums">
+        <div className="mt-auto pt-4 border-t border-[#F2EFEA] flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display text-xl font-medium text-[#1A1A1A]">
               {formatNPR(listing.rent)}
             </span>
-            <span className="text-xs text-[#666666]"> / month</span>
+            <span className="text-xs text-[#666666]">/month</span>
           </div>
-          <span className="text-xs font-medium text-[#666666] whitespace-nowrap shrink-0">
+
+          <span
+            className={`inline-flex items-center px-2.5 py-1 rounded-full text-[0.68rem] font-medium tracking-tight uppercase ${
+              listing.isAvailable
+                ? "bg-[#F0FDF4] text-[#15803D] border border-[#DCFCE7]"
+                : "bg-[#F7F5F2] text-[#666666] border border-[#EAE6E0]"
+            }`}
+          >
             {listing.isAvailable ? "Available" : "Occupied"}
           </span>
         </div>

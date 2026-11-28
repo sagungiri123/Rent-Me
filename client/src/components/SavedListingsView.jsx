@@ -2,25 +2,18 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import type { Listing } from "../types";
 import { ListingCard } from "./ListingCard";
 import { LoadingSkeleton } from "./LoadingSkeleton";
-
-interface SavedListingsViewProps {
-  onOpenListing: (id: string) => void;
-  onExplore: () => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
 
 export function SavedListingsView({
   onOpenListing,
   onExplore,
   onNotify,
-}: SavedListingsViewProps) {
+}) {
   const { savedIds, toggleSave } = useAuth();
-  const [listings, setListings] = useState<Listing[]>([]);
+  const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -30,7 +23,7 @@ export function SavedListingsView({
       .then((data) => {
         if (active) setListings(data);
       })
-      .catch((err: Error) => {
+      .catch((err) => {
         if (active) setError(err.message);
       })
       .finally(() => {
@@ -41,7 +34,7 @@ export function SavedListingsView({
     };
   }, []);
 
-  const handleUnsave = async (id: string) => {
+  const handleUnsave = async (id) => {
     try {
       const saved = await toggleSave(id);
       if (!saved) {
@@ -102,14 +95,14 @@ export function SavedListingsView({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {listings.map((listing) => (
+            {listings.map((item) => (
               <ListingCard
-                key={listing._id}
-                listing={listing}
+                key={item._id}
+                listing={item}
+                isSaved={true}
                 canSave={true}
-                isSaved={savedIds.has(listing._id)}
                 onSelect={onOpenListing}
-                onToggleSave={handleUnsave}
+                onToggleSave={() => handleUnsave(item._id)}
               />
             ))}
           </div>

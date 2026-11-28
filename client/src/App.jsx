@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import type { District, ListingFilters } from "./types";
 import { Navbar } from "./components/Navbar";
 import { ExploreView } from "./components/ExploreView";
 import { ListingDetailView } from "./components/ListingDetailView";
@@ -12,7 +11,7 @@ import { AdminDashboardView } from "./components/AdminDashboardView";
 import { ProfileView } from "./components/ProfileView";
 import { LoadingSkeleton } from "./components/LoadingSkeleton";
 
-const INITIAL_FILTERS: ListingFilters = {
+const INITIAL_FILTERS = {
   district: "",
   area: "",
   minRent: "",
@@ -24,17 +23,11 @@ const INITIAL_FILTERS: ListingFilters = {
   page: 1,
 };
 
-interface ToastState {
-  id: number;
-  message: string;
-  tone: "success" | "error";
-}
-
 function RentMeAppShell() {
   const { user, loading } = useAuth();
-  const [path, setPath] = useState<string>(() => window.location.pathname || "/");
-  const [filters, setFilters] = useState<ListingFilters>(INITIAL_FILTERS);
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const [path, setPath] = useState(() => window.location.pathname || "/");
+  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname || "/");
@@ -42,15 +35,15 @@ function RentMeAppShell() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  const navigate = useCallback((nextPath: string) => {
+  const navigate = useCallback((nextPath) => {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, "", nextPath);
     }
     setPath(nextPath);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  const notify = useCallback((message: string, tone: "success" | "error" = "success") => {
+  const notify = useCallback((message, tone = "success") => {
     const id = Date.now();
     setToast({ id, message, tone });
     window.setTimeout(() => {
@@ -59,7 +52,7 @@ function RentMeAppShell() {
   }, []);
 
   const handleSelectDistrict = useCallback(
-    (district: District) => {
+    (district) => {
       setFilters((prev) => ({ ...prev, district, page: 1 }));
       navigate("/");
       window.setTimeout(() => {
@@ -296,17 +289,7 @@ function LoadingFrame() {
   return <LoadingSkeleton variant="page-frame" />;
 }
 
-function RoleNotice({
-  title,
-  description,
-  actionLabel,
-  onAction,
-}: {
-  title: string;
-  description: string;
-  actionLabel: string;
-  onAction: () => void;
-}) {
+function RoleNotice({ title, description, actionLabel, onAction }) {
   return (
     <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
       <h1 className="font-display text-3xl sm:text-4xl font-medium text-[#1A1A1A]">{title}</h1>

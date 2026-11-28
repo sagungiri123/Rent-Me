@@ -23,13 +23,32 @@ function isCloudinaryConfigured() {
 
 
 function initCloudinary() {
-  if (process.env.CLOUDINARY_URL && process.env.CLOUDINARY_URL.trim() && !process.env.CLOUDINARY_URL.includes("your_")) {
+  const url = process.env.CLOUDINARY_URL ? process.env.CLOUDINARY_URL.trim() : "";
+  if (url && !url.includes("your_")) {
+    try {
+      const match = url.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+      if (match) {
+        cloudinary.config({
+          api_key: match[1],
+          api_secret: match[2],
+          cloud_name: match[3],
+          secure: true,
+        });
+        return cloudinary;
+      }
+    } catch {
+      // fallback
+    }
+    cloudinary.config(true);
     cloudinary.config({ secure: true });
-  } else if (isCloudinaryConfigured()) {
+    return cloudinary;
+  }
+
+  if (isCloudinaryConfigured()) {
     cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME.trim(),
-      api_key: process.env.CLOUDINARY_API_KEY.trim(),
-      api_secret: process.env.CLOUDINARY_API_SECRET.trim(),
+      cloud_name: (process.env.CLOUDINARY_CLOUD_NAME || "").trim(),
+      api_key: (process.env.CLOUDINARY_API_KEY || "").trim(),
+      api_secret: (process.env.CLOUDINARY_API_SECRET || "").trim(),
       secure: true,
     });
   }

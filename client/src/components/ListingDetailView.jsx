@@ -13,39 +13,23 @@ import {
 } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import {
-  AMENITY_LABELS,
-  formatNPR,
-  formatShortDate,
-  ROOM_TYPE_LABELS,
-  type Listing,
-  type ListingOwner,
-} from "../types";
+import { AMENITY_LABELS, formatNPR, formatShortDate, ROOM_TYPE_LABELS } from "../types";
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { RoomImage } from "./RoomImage";
-
-interface ListingDetailViewProps {
-  listingId: string;
-  onBack: () => void;
-  onNavigate: (path: string) => void;
-  onNotify: (msg: string, tone?: "success" | "error") => void;
-}
 
 export function ListingDetailView({
   listingId,
   onBack,
   onNavigate,
   onNotify,
-}: ListingDetailViewProps) {
+}) {
   const { user, savedIds, toggleSave } = useAuth();
-  const [listing, setListing] = useState<Listing | null>(null);
+  const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
-  const [contact, setContact] = useState<{ name: string; phone: string; email: string } | null>(
-    null
-  );
+  const [contact, setContact] = useState(null);
   const [revealing, setRevealing] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -61,7 +45,7 @@ export function ListingDetailView({
       .then((data) => {
         if (active) setListing(data);
       })
-      .catch((err: Error) => {
+      .catch((err) => {
         if (active) setError(err.message || "Listing not found");
       })
       .finally(() => {
@@ -142,7 +126,7 @@ export function ListingDetailView({
   }
 
   const photos = listing.photos?.length ? listing.photos : [""];
-  const ownerObj: ListingOwner =
+  const ownerObj =
     typeof listing.owner === "object" && listing.owner !== null
       ? listing.owner
       : { _id: String(listing.owner), name: "Verified Owner" };
